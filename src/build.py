@@ -65,7 +65,7 @@ OG_ALT = "About 230 people died because of one day of rain: Valencia, 29 Oct 202
 LDJSON = '\n<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "WebSite", "name": "Orbit to Ground", "url": SITE_URL + "/",
     "description": "NASA satellite data turned into the next move for floods, wildfire and farms. NASA Space Apps Challenge 2026.",
     "author": [
-        {"@type": "Person", "name": "Parsa Riahi", "address": {"@type": "PostalAddress", "addressLocality": "Toronto", "addressCountry": "CA"}},
+        {"@type": "Person", "@id": "https://parsariahi.com/#person", "name": "Parsa Riahi", "url": "https://parsariahi.com", "address": {"@type": "PostalAddress", "addressLocality": "Toronto", "addressCountry": "CA"}},
         {"@type": "Person", "name": "Yara Riahi", "address": {"@type": "PostalAddress", "addressLocality": "Toronto", "addressCountry": "CA"}},
     ],
     "inLanguage": "en", "about": ["flood early warning", "wildfire readiness", "crop mapping", "NASA Earth observation"]}) + "</script>"

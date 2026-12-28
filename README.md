@@ -46,6 +46,55 @@ npx wrangler pages deploy dist --project-name nasa-spaceapps-2026 --branch main
 node tools/verify.mjs https://nasa-spaceapps-2026.pages.dev shots live   # Playwright: status, console errors, screenshots
 ```
 
+## Publish on your own subdomain (for Yara)
+
+The site is already live at https://nasa-spaceapps-2026.pages.dev and https://spaceapps.parsariahi.com. This section is for Yara Riahi ([@yarariahi](https://github.com/yarariahi)), so the same site can also run on a subdomain of a domain Yara owns. Below, `<his-domain>` stands for that domain (for example `example.com`), and the target address is `spaceapps.<his-domain>`. Pick any subdomain label you like; `spaceapps` is only a suggestion.
+
+The site is static. Everything a host needs is in `dist/`, and nothing in it is secret.
+
+### 1. Build `dist/`
+
+```bash
+git clone https://github.com/Priahi/nasa-spaceapps-2026.git
+cd nasa-spaceapps-2026
+python3 src/build.py        # writes dist/
+```
+
+Check that `dist/index.html` exists and that `dist/hotspots/app/`, `dist/sar-change/app/` and `dist/field-shift/app/` are present. Preview locally with `python3 -m http.server -d dist 8000` and open http://localhost:8000.
+
+### 2a. Cloudflare Pages with a custom subdomain
+
+This matches the existing deploy. Use your own Cloudflare account and your own Pages project, because a custom domain can only be attached to a project in the account that owns it.
+
+1. Create a free Cloudflare account and install Wrangler (`npm i -g wrangler`, then `wrangler login`).
+2. Deploy `dist/` to a new Pages project:
+   ```bash
+   npx wrangler pages deploy dist --project-name spaceapps-yara --branch main
+   ```
+   Pick any unused project name. The site then answers at `https://spaceapps-yara.pages.dev`.
+3. In the Cloudflare dashboard open Workers & Pages, choose the project, then Custom domains, then Set up a custom domain, and enter `spaceapps.<his-domain>`.
+4. DNS:
+   - If `<his-domain>` uses Cloudflare DNS, accept the CNAME record Cloudflare offers to add.
+   - If DNS is hosted elsewhere (the registrar or another DNS provider), add a record there: type `CNAME`, name `spaceapps`, target `spaceapps-yara.pages.dev`. Do not proxy or redirect it at the registrar.
+5. Wait for the domain to show Active (usually minutes, sometimes up to an hour while DNS propagates). Cloudflare issues the HTTPS certificate automatically.
+6. Verify: `node tools/verify.mjs https://spaceapps.<his-domain> shots live` (needs Playwright), or open the three module pages and their `/app/` tools in a browser and confirm there are no console errors.
+
+To update later, rerun `python3 src/build.py` and the same `wrangler pages deploy` command.
+
+### 2b. Any other static host
+
+Any host that serves static files over HTTPS works (GitHub Pages, Netlify, Vercel, an S3 bucket behind a CDN, or a plain web server).
+
+1. Upload the contents of `dist/` as the site root, so `index.html` is served at `/`. The site uses root-relative paths, so it must live at the root of the subdomain, not in a subfolder.
+2. Add the custom domain `spaceapps.<his-domain>` in the host's settings.
+3. At the DNS provider for `<his-domain>`, create a `CNAME` record named `spaceapps` pointing at the hostname the host gives you (for example `yarariahi.github.io` for GitHub Pages, or `<site>.netlify.app` for Netlify). If the host gives you an IP address instead, create an `A` record with that address.
+4. Turn on HTTPS in the host's settings once DNS resolves (most hosts issue the certificate automatically).
+5. GitHub Pages note: put a file named `CNAME` containing `spaceapps.<his-domain>` at the root of the published files, and publish `dist/` from a branch or with a Pages workflow.
+
+### Credit and attribution
+
+Keep the credit line "built by Parsa Riahi and Yara Riahi, Toronto" and the data credits in the footer and in the section below. The build already includes them. The "Not affiliated with or endorsed by NASA" note must stay too.
+
 ## Motion and design
 
 GSAP + ScrollTrigger reveals (`data-fx="rise|stagger|wipe|parallax"`), Lenis smooth scroll on fine pointers, Magic UI-style border beam and spotlight cards, generated contour-line accents, Geist type. Honors `prefers-reduced-motion`.
